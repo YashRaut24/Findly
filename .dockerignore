@@ -3,3 +3,7 @@
 __pycache__/
 *.pyc
 .git/
+frontend/
+chroma_db/
+chroma_findly/
+demo_cleared.flag

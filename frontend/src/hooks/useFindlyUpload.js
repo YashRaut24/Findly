@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const API_URL = 'http://localhost:8000'
+const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '')
 
 export function useFindlyUpload() {
   const [uploading, setUploading] = useState(false)
@@ -18,6 +18,10 @@ export function useFindlyUpload() {
         body: JSON.stringify({ text })
       })
       const data = await response.json()
+      if (!response.ok) {
+        setUploadStatus(data.detail || data.error || 'Upload failed')
+        return
+      }
       setUploadStatus(data.message)
     } catch (err) {
       setUploadStatus('Upload failed. Is the backend running?')
@@ -40,6 +44,10 @@ export function useFindlyUpload() {
         body: formData
       })
       const data = await response.json()
+      if (!response.ok) {
+        setUploadStatus(data.detail || data.error || 'Upload failed')
+        return
+      }
       setUploadStatus(data.message)
     } catch (err) {
       setUploadStatus('Upload failed. Is the backend running?')

@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  build:
+  backend:
     runs-on: ubuntu-latest
 
     steps:
@@ -26,8 +26,34 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Check imports work
-        run: python -c "from groq import Groq; from dotenv import load_dotenv; print('All imports successful')"
+        run: python -c "from groq import Groq; from dotenv import load_dotenv; import fastapi, uvicorn, chromadb, ddgs, multipart, config; from core import chunker, embedder, generator, resources, retriever; print('All backend imports successful')"
 
       - name: Verify Dockerfile exists
         run: test -f Dockerfile && echo "Dockerfile found"
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Lint frontend
+        run: npm run lint
+
+      - name: Build frontend
+        run: npm run build
 

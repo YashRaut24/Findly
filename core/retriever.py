@@ -1,3 +1,5 @@
+import os
+import uuid
 import chromadb # imports chroma vector database
 from config import CHROMA_PATH, COLLECTION_NAME, TOP_K_RESULTS # imports necessary requirements for chroma vector db
 from core.embedder import Embedder # imports embedder class to perform text to vector conversion 
@@ -5,6 +7,7 @@ from core.embedder import Embedder # imports embedder class to perform text to v
 class Retriever: # it , we will use to store and retrieve relevant documents
     def __init__(self):
         self.embedder = Embedder() # loads embedder model
+        os.makedirs(CHROMA_PATH, exist_ok=True)
         self.client = chromadb.PersistentClient(path=CHROMA_PATH) # defines and connects the path for the vector to get stored
         self.collection = self.client.get_or_create_collection(  # get or create the collections name and the req for the vector
             name=COLLECTION_NAME, # defines name for collection
@@ -27,10 +30,14 @@ class Retriever: # it , we will use to store and retrieve relevant documents
 
 
     def retrieve(self, query: str, k: int = TOP_K_RESULTS) -> list[str]: # retrieves or take back the top 5 results from the documents and query is user input
+        count = self.collection.count()
+        if count == 0:
+            return []
+        n_results = min(k, count)
         query_embedding = self.embedder.embed(query) # converts users ques into embeddings
         results = self.collection.query(  # returns results of the top 5 tests
             query_embeddings=[query_embedding],
-            n_results=k
+            n_results=n_results
         )
 
         return results["documents"][0] # Since >0 document isnt accpeteable it will only return document at 0th index
@@ -49,11 +56,13 @@ class Retriever: # it , we will use to store and retrieve relevant documents
         if is_first_upload:
             self.clear_demo_data()
 
-        existing_count = self.collection.count()
+        if not documents:
+            return
+
         embeddings = self.embedder.embed_batch(documents)
 
         self.collection.add(
-            ids=[f"user_doc_{existing_count + i}" for i in range(len(documents))],
+            ids=[f"user_doc_{uuid.uuid4().hex}" for _ in documents],
             embeddings=embeddings,
             documents=documents
         )

@@ -1,11 +1,8 @@
-import os
 import urllib.parse
 import requests
 from groq import Groq
-from config import GROQ_API_KEY, LLM_MODEL
+from config import GROQ_API_KEY, LLM_MODEL, YOUTUBE_API_KEY
 from ddgs import DDGS
-
-YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY")
 
 class ResourceFinder:
     def __init__(self):
@@ -53,7 +50,9 @@ class ResourceFinder:
             max_tokens=30
         )
         result = response.choices[0].message.content.strip()
-        return None if result == "NONE" else result
+        if result == "NONE" or not result.startswith(("http://", "https://")):
+            return None
+        return result
 
     def get_youtube_video(self, search_query: str) -> dict:
         """Get an actual specific video using YouTube Data API. Falls back to search page if no API key."""

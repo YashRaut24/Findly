@@ -1,6 +1,7 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from config import is_demo_cleared
 from core.retriever import Retriever
 from core.generator import Generator
 from core.resources import ResourceFinder
@@ -12,11 +13,12 @@ generator = Generator()
 resource_finder = ResourceFinder()
 
 def load_documents(path: str) -> list[str]:
-    with open(path, "r") as f:
+    with open(path, "r", encoding="utf-8") as f:
         return [line.strip() for line in f if line.strip()]
 
-documents = load_documents("data/documents.txt")
-retriever.add_documents(documents)
+if not is_demo_cleared():
+    documents = load_documents("data/documents.txt")
+    retriever.add_documents(documents)
 
 
 class SearchRequest(BaseModel):
@@ -25,7 +27,9 @@ class SearchRequest(BaseModel):
 
 @router.post("/search")
 def search(request: SearchRequest):
-    query = request.query
+    query = request.query.strip()
+    if not query:
+        raise HTTPException(status_code=400, detail="Query cannot be empty")
 
     rewritten = generator.rewrite_query(query)
 

@@ -8,10 +8,13 @@ WORKDIR /app
 COPY requirements.txt .
 
 # Install dependencies
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the rest of your code
 COPY . .
 
-# Command to run when container starts
-CMD ["python", "test_setup.py"]
+# Expose default API port
+EXPOSE 8000
+
+# Start FastAPI server with single worker for embedded ChromaDB safety
+CMD ["sh", "-c", "uvicorn api:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]
