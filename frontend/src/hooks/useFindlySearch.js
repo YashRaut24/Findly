@@ -25,7 +25,7 @@ export function useFindlySearch() {
 
       const data = await response.json()
       setResult(data)
-    } catch (err) {
+    } catch {
       setError('Something went wrong. Is the backend running?')
     } finally {
       setLoading(false)

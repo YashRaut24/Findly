@@ -23,7 +23,7 @@ export function useFindlyUpload() {
         return
       }
       setUploadStatus(data.message)
-    } catch (err) {
+    } catch {
       setUploadStatus('Upload failed. Is the backend running?')
     } finally {
       setUploading(false)
@@ -49,7 +49,7 @@ export function useFindlyUpload() {
         return
       }
       setUploadStatus(data.message)
-    } catch (err) {
+    } catch {
       setUploadStatus('Upload failed. Is the backend running?')
     } finally {
       setUploading(false)
